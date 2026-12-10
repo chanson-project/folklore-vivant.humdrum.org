@@ -1,36 +1,11 @@
 <script>
 
-let METADATA              = {% include metadata/works.json %};
+let METADATA              = ({% include metadata/works.json %}).filter(entry => entry && entry[FIELD.id]);
 let SOURCES_METADATA      = {% include metadata/sources.json %};
 let SOURCES_LOOKUP        = {};
 for (let _si = 0; _si < SOURCES_METADATA.length; _si++) {
     let _s = SOURCES_METADATA[_si];
-    if (_s[SOURCE_FIELD.id]) SOURCES_LOOKUP[_s[SOURCE_FIELD.id]] = _s;
-}
-
-// Column identifiers for the browse table.
-// Ones that match real field names use FIELD.* from _config.yml.
-// Synthetic ones ("title", "origin", etc.) are just branch keys in makeTableBody.
-let INDEX_id              = FIELD.id;
-let INDEX_composer        = FIELD.composer;
-let INDEX_title           = "title";
-let INDEX_pages           = FIELD.pages;
-let INDEX_origin          = "origin";
-let INDEX_text            = "text";
-let INDEX_collection      = "collection";
-let INDEX_editor          = "editor";
-let INDEX_genre           = FIELD.genre;
-let INDEX_topic           = FIELD.topic;
-let INDEX_laforte         = FIELD.laforte;
-let INDEX_key             = FIELD.key;
-let INDEX_time            = FIELD.time;
-
-function getTextStatus(entry) {
-	return entry["!!!EST-text"] || "";
-}
-
-function getOrigin(entry) {
-	return entry[FIELD.origin] || "";
+    if (_s[SOURCE_FIELD.id]) SOURCES_LOOKUP[String(_s[SOURCE_FIELD.id]).toLowerCase()] = _s;
 }
 
 //////////////////////////////
@@ -150,6 +125,7 @@ document.addEventListener('keydown', function(event) {
 		return;
 	}
 	let activeElement = document.activeElement;
+	if (activeElement.id === "melodic-input") return;
 	if (activeElement.id === "input") {
 		let value = activeElement.value;
 		if (value) {

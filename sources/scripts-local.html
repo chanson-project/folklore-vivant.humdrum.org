@@ -1,4 +1,5 @@
 {% include_relative scripts-listeners.html %}
+{% include collection-search/scripts.html %}
 
 <script>
 
@@ -20,12 +21,12 @@ function buildSourceCards() {
 
     for (let i = 0; i < SOURCES_METADATA.length; i++) {
         const src    = SOURCES_METADATA[i];
-        const prefix = (src[SOURCE_FIELD.id]     || "").substring(0, 2);
+        const prefix = String(src[SOURCE_FIELD.id] || "").toLowerCase();
         const title  =  src[SOURCE_FIELD.title]  || prefix;
         const pub    =  src[SOURCE_FIELD.date]   || "";
         const editor = formatEditor(src[SOURCE_FIELD.editor] || "");
         const count  = METADATA.filter(function(e) {
-            return (e[FIELD.id] || "").substring(0, 2) === prefix;
+            return getCollectionId(e) === prefix;
         }).length;
 
         const card = document.createElement("div");
@@ -52,7 +53,8 @@ function buildSourceCards() {
 // selectSource -- Show works for a given source Name (e.g. "BC").
 //
 
-function selectSource(prefix) {
+function selectSource(prefix, updateHistory = true) {
+    if (!SOURCES_LOOKUP[prefix]) return;
     SELECTED_SOURCE = prefix;
 
     // Highlight active card
@@ -63,12 +65,14 @@ function selectSource(prefix) {
     const src    = SOURCES_LOOKUP[prefix];
     const title  = src ? (src[SOURCE_FIELD.title] || prefix) : prefix;
     const works  = METADATA.filter(function(e) {
-        return (e[FIELD.id] || "").substring(0, 2) === prefix;
+        return getCollectionId(e) === prefix;
     });
 
     // Update URL without reload
     const url = window.location.pathname + "?s=" + encodeURIComponent(prefix);
-    window.history.pushState(null, null, url);
+    if (updateHistory && window.location.pathname + window.location.search !== url) {
+        window.history.pushState(null, null, url);
+    }
 
     // Header
     const header = document.getElementById("source-works-header");
@@ -76,12 +80,11 @@ function selectSource(prefix) {
         header.innerHTML = "<h5 class=\"source-works-title\">" + title + "</h5>";
     }
 
-    // Clear search
-    const input = document.getElementById("source-input");
-    if (input) input.value = "";
-
-    // Render table
-    renderWorksTable(works);
+    // Rebuild menus and clear filters when switching collection.
+    BROWSE_SCOPE = works;
+    SOURCE_SORT = { column: null, dir: 1 };
+    buildSearchInterface(works);
+    clearSearchFields();
 
     // Show panel
     const panel = document.getElementById("source-works-panel");
@@ -97,7 +100,7 @@ function selectSource(prefix) {
 function renderWorksTable(works) {
     SOURCE_CURRENT_WORKS = works;
 
-    const container = document.getElementById("source-works-list");
+    const container = document.getElementById("list");
     if (!container) return;
 
     const cols = [
@@ -124,12 +127,13 @@ function renderWorksTable(works) {
         const comp   = e[FIELD.composer] || "";
         const pages  = e[FIELD.pages]    || "";
         const origin = e[FIELD.origin]   || "";
-        const url    = "/work/?id=" + id;
-        const search = [id, comp, title, pages, origin]
+        const url    = "/work/?id=" + encodeURIComponent(id) +
+            (MELODIC_QUERY ? "&melody=" + encodeURIComponent(MELODIC_QUERY) : "");
+        const search = [id, comp, title, pages, origin, e[FIELD.lyricist]]
             .join(" ").toLowerCase()
             .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-        html += "<tr data-search=\"" + search.replace(/"/g, "&quot;") + "\">\n";
+        html += "<tr data-id=\"" + escapeBrowseAttribute(id) + "\" data-search=\"" + escapeBrowseAttribute(search) + "\">\n";
         html += "<td><a href=\"" + url + "\">" + id + "</a></td>\n";
         html += "<td>" + comp + "</td>\n";
         html += "<td><a href=\"" + url + "\">" + title + "</a></td>\n";
@@ -140,7 +144,6 @@ function renderWorksTable(works) {
 
     html += "</tbody></table>\n";
     container.innerHTML = html;
-    displaySourceCount(works.length);
 }
 
 
@@ -181,50 +184,7 @@ function sortSourceBy(column) {
 
     renderWorksTable(sorted);
 
-    const input = document.getElementById("source-input");
-    if (input && input.value) sourceSearch(input.value);
-}
-
-
-//////////////////////////////
-//
-// sourceSearch -- Free-text filter over the works table.
-//
-
-function sourceSearch(query) {
-    const input = document.getElementById("source-input");
-    if (query !== undefined) {
-        if (input) input.value = query;
-    } else {
-        query = input ? input.value : "";
-    }
-
-    const rows = document.querySelectorAll("#source-works-list tbody tr");
-    const normalize = function(s) {
-        return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    };
-    const tokens = normalize(query).split(/\s+/).filter(Boolean);
-
-    let count = 0;
-    for (let i = 0; i < rows.length; i++) {
-        const haystack = normalize(rows[i].dataset.search || "");
-        const match = tokens.every(function(t) { return haystack.includes(t); });
-        rows[i].style.display = match ? "" : "none";
-        if (match) count++;
-    }
-
-    displaySourceCount(tokens.length ? count : rows.length);
-}
-
-
-//////////////////////////////
-//
-// displaySourceCount --
-//
-
-function displaySourceCount(count) {
-    const el = document.getElementById("source-count");
-    if (el) el.innerHTML = "[" + count + " " + (count === 1 ? t('src.result') : t('src.results')) + "]";
+    FreeTextSearch();
 }
 
 

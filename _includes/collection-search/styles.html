@@ -1,0 +1,484 @@
+<style>
+/* ── Search interface ───────────────────────────────────────────────────── */
+
+#search-interface {
+  margin-bottom: 32px;
+}
+
+#input {
+  width: 290px;
+  box-sizing: border-box;
+  font-size: 17px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 14px 18px 14px 48px;
+  border-radius: 18px;
+  border: 2.5px solid rgba(0,0,0,0.10);
+  background-color: rgba(255,255,255,0.95);
+  background-image: url('/images/searchicon.svg');
+  background-position: 14px center;
+  background-repeat: no-repeat;
+  background-size: 20px;
+  box-shadow: 0 3px 0 rgba(255,140,66,0.18), 0 4px 16px rgba(0,0,0,0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+#input:focus,
+#melodic-input:focus {
+  outline: none;
+  border-color: #FF8C42;
+  box-shadow:
+    0 0 0 4px rgba(255,140,66,0.2),
+    0 4px 16px rgba(255,140,66,0.1);
+  transform: translateY(-1px);
+}
+
+#melodic-input {
+  width: 290px;
+  box-sizing: border-box;
+  font-size: 17px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 2.5px solid rgba(0,0,0,0.10);
+  background-color: rgba(255,255,255,0.95);
+  box-shadow: 0 3px 0 rgba(59,191,206,0.18), 0 4px 16px rgba(0,0,0,0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+/* ── Dropdowns ──────────────────────────────────────────────────────────── */
+
+select {
+  font-size: 15px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  padding: 10px 38px 10px 16px;
+  flex: 1 1 120px;
+  min-width: 100px;
+  max-width: 220px;
+  border-radius: 14px;
+  border: 2px solid rgba(0,0,0,0.10);
+  background-color: rgba(255,255,255,0.95);
+  box-shadow: 0 2px 0 rgba(249,200,70,0.25), 0 2px 8px rgba(0,0,0,0.04);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,\
+  <svg fill="%23FF8C42" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">\
+  <path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+select:hover {
+  border-color: rgba(255,140,66,0.45);
+  transform: translateY(-1px);
+}
+
+select:focus {
+  outline: none;
+  border-color: #FF8C42;
+  box-shadow: 0 0 0 3px rgba(255,140,66,0.2);
+}
+
+select.browse-highlight {
+  background-color: rgba(231,111,81,0.10);
+  border-color: rgba(231,111,81,0.5);
+  color: #a03010;
+}
+
+/* ── Variants dropdown ──────────────────────────────────────────────────── */
+
+#variants-select {
+  flex: 1 1 160px;
+  max-width: 220px;
+}
+
+/* ── Dropdowns layout ───────────────────────────────────────────────────── */
+
+#dropdowns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  width: 100%;
+}
+
+#dropdowns select {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.top-line, .bottom-line {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.left-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+#search-count {
+  font-size: 21px;
+  font-weight: 800;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  color: #FF8C42;
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+
+/* ── Custom mensuration dropdown ────────────────────────────────────────── */
+
+.mensuration-wrapper { display: flex; }
+
+.mensuration-options img {
+  height: 30px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.mensuration-options img:hover { transform: scale(1.2); }
+
+.selected-mensurations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+.selected-mensuration {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2A2320;
+  background: rgba(255,255,255,0.9);
+  border: 2px solid rgba(249,200,70,0.4);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgba(249,200,70,0.2), 0 2px 6px rgba(0,0,0,0.06);
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.selected-mensuration:hover {
+  background: rgba(255,255,255,1);
+  box-shadow: 0 4px 0 rgba(249,200,70,0.3), 0 4px 10px rgba(0,0,0,0.08);
+  transform: translateY(-1px);
+}
+
+.selected-mensuration .remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 50%;
+  color: #7A6E68;
+  background: rgba(0,0,0,0.07);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.selected-mensuration .remove-btn:hover {
+  background: rgba(231,111,81,0.18);
+  color: #E76F51;
+}
+
+.mensuration-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 0;
+}
+
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 275px;
+  height: 46px;
+  font-size: 15px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  padding: 8px 36px 8px 16px;
+  border-radius: 14px;
+  border: 2px solid rgba(0,0,0,0.10);
+  background-color: rgba(255,255,255,0.95);
+  box-shadow: 0 2px 0 rgba(249,200,70,0.25), 0 2px 8px rgba(0,0,0,0.04);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,\
+<svg fill="%23FF8C42" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">\
+<path d="M7 10l5 5 5-5z"/>\
+</svg>');
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.dropdown-toggle:hover {
+  border-color: rgba(255,140,66,0.45);
+  transform: translateY(-1px);
+}
+.custom-dropdown.open .dropdown-toggle,
+.dropdown-toggle:focus {
+  outline: none;
+  border-color: #FF8C42;
+  box-shadow: 0 0 0 3px rgba(255,140,66,0.2);
+}
+.dropdown-toggle .toggle-text { text-align: left; }
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 99;
+  background: #fff;
+  border: 2px solid rgba(255,140,66,0.2);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(255,140,66,0.12), 0 10px 28px rgba(0,0,0,0.10);
+  padding: 12px;
+  max-width: 300px;
+  min-width: 200px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.custom-dropdown.open .dropdown-content {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.mensuration-item {
+  padding: 5px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.1s, border-color 0.2s;
+}
+.mensuration-item:hover { transform: scale(1.12); border-color: #F9C846; }
+.mensuration-item.selected { border-color: #FF8C42; background-color: rgba(255,140,66,0.1); }
+.mensuration-img { height: 30px; width: auto; }
+
+.dropdown-row {
+  overflow: visible !important;
+  position: relative;
+}
+
+.right-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+#texted-container {
+  display: contents;
+}
+
+.text-checkbox-wrapper {
+  margin: 0;
+  padding-left: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #7A6E68;
+  font-family: "Fredoka", "Nunito", sans-serif;
+}
+
+.text-checkbox-label {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-checkbox-wrapper.full-width {
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.select {
+  padding: 9px 36px 9px 16px;
+  font-size: 15px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  height: 46px;
+  max-width: 250px;
+  border-radius: 14px;
+  border: 2px solid rgba(0,0,0,0.10);
+  background-color: rgba(255,255,255,0.95);
+  box-shadow: 0 2px 0 rgba(249,200,70,0.2), 0 2px 6px rgba(0,0,0,0.04);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,\
+<svg fill="%23FF8C42" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">\
+<path d="M7 10l5 5 5-5z"/>\
+</svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 18px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* ── Bottom controls ────────────────────────────────────────────────────── */
+
+.bottom-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button[onclick="clearSearchFields()"] {
+  padding: 11px 22px;
+  font-size: 15px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  border-radius: 14px;
+  border: 2.5px solid rgba(231,111,81,0.35);
+  background: rgba(255,255,255,0.9);
+  color: #E76F51;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+}
+button[onclick="clearSearchFields()"]:hover {
+  background: #E76F51;
+  color: #fff;
+  border-color: #E76F51;
+  transform: translateY(-2px) scale(1.03);
+}
+
+.help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(59,191,206,0.4);
+  color: #3BBFCE;
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: none;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.18s, color 0.18s, transform 0.12s;
+}
+.help-btn:hover {
+  background: #3BBFCE;
+  color: #fff;
+  border-color: #3BBFCE;
+  text-decoration: none;
+  transform: scale(1.1) rotate(10deg);
+}
+
+/* ── Responsive breakpoints ─────────────────────────────────────────────── */
+
+@media screen and (max-width: 800px) {
+  .wrapper {
+    max-width: 100%;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .left-group {
+    width: 100%;
+  }
+
+  #input,
+  #melodic-input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .right-group {
+    margin-left: 0;
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  #dropdowns {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .top-line {
+    width: 100%;
+  }
+
+  select {
+    max-width: 100%;
+    flex: 1 1 140px;
+  }
+
+  #source-container select,
+  #composer-container select,
+  #year-container select,
+  #voice-container select,
+  #genre-container select {
+    max-width: 100%;
+  }
+
+  .dropdown-toggle {
+    max-width: 100%;
+  }
+
+  .bottom-controls {
+    justify-content: flex-start;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  #input,
+  #melodic-input {
+    font-size: 16px;
+    padding: 12px 14px 12px 42px;
+  }
+
+  select {
+    font-size: 14px;
+    padding: 8px 32px 8px 12px;
+  }
+
+  #list {
+    overflow-x: auto;
+  }
+
+  table.general {
+    min-width: 480px;
+  }
+}
+
+</style>
