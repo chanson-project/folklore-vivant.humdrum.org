@@ -1,0 +1,30 @@
+{
+  "pei01": {
+    "!!!RLC": "Prince, Mont-Carmel, Île-du-Prince-Édouard",
+    "!!!RDT": "1957/07/25",
+    "!!!MPN": "Arsenault, Marie-Louise",
+    "!!!PDT": "1980",
+    "source": "pei/kern/pei01_lexode-des-acadiens-de-la-baie-de-malpeque.krn"
+  },
+  "pei02": {
+    "!!!RLC": "Bas-Néguac, Néguac, Northumbeland",
+    "!!!RDT": "1976/08/15",
+    "!!!MPN": "Thomas Savoie (Richard), Éva",
+    "!!!PDT": "1980",
+    "source": "pei/kern/pei02_le-meurtrier-de-sa-femme_p130.krn"
+  },
+  "pei03": {
+    "!!!RLC": "Prince, Palmer Road, Saint-Édouard, Prince County",
+    "!!!RDT": "1976/11/10",
+    "!!!MPN": "Joseph B. Gallant (née Chiasson), Marianne",
+    "!!!PDT": "1980",
+    "source": "pei/kern/pei03_pascal-poirier_p171.krn"
+  },
+  "pei04": {
+    "!!!RLC": "Prince, Mont-Carmel, Cap-Egmont",
+    "!!!RDT": "1975/06/16",
+    "!!!MPN": "Gallant, Félix",
+    "!!!PDT": "1980",
+    "source": "pei/kern/pei04_trois-jeunes-hommes-noyes_p177.krn"
+  }
+}
