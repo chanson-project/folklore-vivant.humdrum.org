@@ -1,20 +1,38 @@
 <script>
 
-let METADATA         = {% include metadata/works.json %};
+let METADATA         = ({% include metadata/works.json %}).filter(entry => entry && entry[FIELD.id]);
 let SOURCES_METADATA = {% include metadata/sources.json %};
 let SOURCES_LOOKUP   = {};
 for (let _si = 0; _si < SOURCES_METADATA.length; _si++) {
     let _s = SOURCES_METADATA[_si];
-    if (_s[SOURCE_FIELD.id]) SOURCES_LOOKUP[_s[SOURCE_FIELD.id].substring(0, 2)] = _s;
+    if (_s[SOURCE_FIELD.id]) SOURCES_LOOKUP[String(_s[SOURCE_FIELD.id]).toLowerCase()] = _s;
+}
+
+function restoreSourceFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    let s = (params.get("s") || "").toLowerCase();
+    if (s && !SOURCES_LOOKUP[s] && s.length === 2) {
+        const matches = Object.keys(SOURCES_LOOKUP).filter(id => id.startsWith(s));
+        if (matches.length === 1) s = matches[0];
+    }
+    if (s && SOURCES_LOOKUP[s]) {
+        selectSource(s, false);
+    } else {
+        SELECTED_SOURCE = null;
+        BROWSE_SCOPE = null;
+        clearTimeout(_melodicTimer);
+        _melodicRequest += 1;
+        MELODIC_MATCH_IDS = null;
+        MELODIC_QUERY = null;
+        document.querySelectorAll(".source-card.active").forEach(card => card.classList.remove("active"));
+        document.getElementById("source-works-panel").classList.add("source-works-hidden");
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function() {
     buildSourceCards();
-
-    // Support ?s=BC deep-link
-    const params = new URLSearchParams(window.location.search);
-    let s = params.get("s").toLowerCase();
-    if (s) selectSource(s);
+    restoreSourceFromUrl();
 });
+window.addEventListener("popstate", restoreSourceFromUrl);
 
 </script>

@@ -14,9 +14,6 @@ order: 5
 
 <div id="source-works-panel" class="source-works-hidden">
   <div id="source-works-header"></div>
-  <div id="source-search-bar">
-    <input type="text" id="source-input" onkeyup="sourceSearch()" placeholder="Filter by title, composer…" data-i18n-placeholder="src.search_placeholder">
-    <span id="source-count"></span>
-  </div>
-  <div id="source-works-list"></div>
+  {% include collection-search/controls.html %}
+  <div id="list"></div>
 </div>
