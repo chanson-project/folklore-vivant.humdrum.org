@@ -9,6 +9,8 @@
   'use strict';
 
   const WORKS = {% include metadata/works.json %};
+  // Supplemental recording metadata transcribed from the PEI kern files.
+  const PEI_RECORDINGS = {% include metadata/pei-recordings.json %};
   const FIELD = {
     id: {{ site.fields.works.id | jsonify }},
     title: {{ site.fields.works.title | jsonify }},
@@ -68,7 +70,12 @@
     // https://toponymie.gouv.qc.ca/ct/ToposWeb/fiche.aspx?no_seq=56297
     'sainte marie de beauce|quebec': { name: 'Sainte-Marie (Beauce)', province: 'Québec', lat: 46.43838, lng: -71.02131 },
     // https://geonames.nrcan.gc.ca/search-place-names/unique?id=EHZYW
-    'saint hilarion|quebec': { name: 'Saint-Hilarion (Charlevoix)', province: 'Québec', lat: 47.578549, lng: -70.402019 }
+    'saint hilarion|quebec': { name: 'Saint-Hilarion (Charlevoix)', province: 'Québec', lat: 47.578549, lng: -70.402019 },
+    // CGNDB BAEYN, DAUNO, BAEYQ; Palmer Road: Getty TGN 9224494.
+    'mont carmel|prince edward island': { name: 'Mont-Carmel', province: 'Prince Edward Island', lat: 46.4, lng: -64.033333 },
+    'lower neguac|new brunswick': { name: 'Lower Neguac (Bas-Néguac)', province: 'New Brunswick', lat: 47.267574, lng: -65.058817 },
+    'palmer road|prince edward island': { name: 'Palmer Road', province: 'Prince Edward Island', lat: 46.9127, lng: -64.1589 },
+    'cap egmont|prince edward island': { name: 'Cap-Egmont', province: 'Prince Edward Island', lat: 46.402778, lng: -64.1 }
   };
 
   function normalize(value) {
@@ -79,7 +86,18 @@
       .trim().replace(/\s+/g, ' ');
   }
 
+  // Exact reviewed aliases: never infer a province from a song's collection.
+  const RECORDING_ALIASES = {
+    'prince mont carmel ile du prince edouard': 'mont carmel|prince edward island',
+    'bas neguac neguac northumbeland': 'lower neguac|new brunswick',
+    'bas neguac neguac northumberland': 'lower neguac|new brunswick',
+    'prince palmer road saint edouard prince county': 'palmer road|prince edward island',
+    'prince mont carmel cap egmont': 'cap egmont|prince edward island'
+  };
+
   function resolvePlace(raw) {
+    const alias = RECORDING_ALIASES[normalize(raw)];
+    if (alias) return VERIFIED_LOCATIONS[alias] || null;
     const parts = String(raw || '').split(',').map(normalize).filter(Boolean);
     // Accept town, province[, Canada] and town, region, province, Canada.
     // Do not guess a province from the second comma-delimited segment.
@@ -87,7 +105,9 @@
     const provinces = {
       'quebec': 'quebec', 'qc': 'quebec', 'province de quebec': 'quebec',
       'new brunswick': 'new brunswick', 'nouveau brunswick': 'new brunswick',
-      'nb': 'new brunswick'
+      'nb': 'new brunswick',
+      'prince edward island': 'prince edward island', 'ile du prince edouard': 'prince edward island',
+      'pei': 'prince edward island'
     };
     const withoutCountry = parts[parts.length - 1] === 'canada'
       ? parts.slice(0, -1) : parts;
@@ -132,7 +152,15 @@
   const unrecognizedPlaces = new Set();
   for (const entry of (Array.isArray(WORKS) ? WORKS : [])) {
     const id = String(entry[FIELD.id] || '').trim();
-    const area = String(entry[FIELD.origin] || '').trim();
+    const fallback = PEI_RECORDINGS[id.toLowerCase()] || {};
+    const liveRecording = cleanMetadata(entry['!!!RLC']);
+    const recordingLocation = liveRecording || cleanMetadata(fallback['!!!RLC']);
+    // Do not use stale supplemental performer/date for a different live location.
+    const sameRecording = !liveRecording || normalize(liveRecording) === normalize(fallback['!!!RLC']);
+    const supplemental = sameRecording ? fallback : {};
+    // For PEI only map documented recording locations, not origin-only ARE fields.
+    const isPei = /^pei\d/i.test(id);
+    const area = recordingLocation || (!isPei ? cleanMetadata(entry[FIELD.origin]) : '');
     if (!id || !area || /^(unknown|n\/a|na|none|inconnu|non renseigne)$/i.test(normalize(area))) {
       skippedNoPlace++;
       continue;
@@ -147,19 +175,20 @@
     records.push({
       id: id,
       title: String(entry[FIELD.title] || id).trim(),
-      recordingDate: cleanMetadata(entry[FIELD.recordingDate]),
-      publicationDate: cleanMetadata(entry[FIELD.publicationDate]),
-      performer: formatPerformerName(entry[FIELD.performer]),
+      recordingDate: cleanMetadata(entry['!!!RDT']) || cleanMetadata(entry[FIELD.recordingDate]) || cleanMetadata(supplemental['!!!RDT']),
+      publicationDate: cleanMetadata(entry[FIELD.publicationDate]) || cleanMetadata(supplemental['!!!PDT']),
+      performer: formatPerformerName(cleanMetadata(entry[FIELD.performer]) || supplemental['!!!MPN']),
+      recordingLocation: recordingLocation,
       area: area,
       collection: collection,
       place: place,
-      searchText: normalize([id, entry[FIELD.title], area, collection].join(' '))
+      searchText: normalize([id, entry[FIELD.title], area, place.name, place.province, collection].join(' '))
     });
   }
 
   // Useful when extending coverage: see the unmapped !ARE values in console.
   if (unrecognizedPlaces.size) {
-    console.info('[Explore Map] Unmapped !!!ARE values:', [...unrecognizedPlaces].sort());
+    console.info('[Explore Map] Unmapped location values:', [...unrecognizedPlaces].sort());
   }
 
   const allCollections = [...new Set(records.map(s => s.collection))].sort();
@@ -221,6 +250,9 @@
 
       // Only show metadata that actually exists; distinguish publication from recording.
       const details = [];
+      if (song.recordingLocation) {
+        details.push(tr('Recording locality (metadata): ', 'Lieu d’enregistrement (métadonnées) : ') + song.recordingLocation);
+      }
       if (song.performer) {
         details.push(tr('Performer: ', 'Interprète : ') + song.performer);
       }
